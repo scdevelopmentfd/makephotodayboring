@@ -1,0 +1,151 @@
+---
+title: "Structure the Spreadsheet for GotPhoto"
+module: 1
+moduleTitle: "Prep that Prevents Chaos"
+moduleSlug: "prep-that-prevents-chaos"
+lesson: 2
+slug: "structure-the-spreadsheet-for-gotphoto"
+summary: "Decide the hierarchy once and give every team one spelling, because today's labels become GotPhoto groups, Entagged search results and, after photo day, folder and file names."
+estimatedMinutes: 14
+video:
+  provider: "bunny"
+  id: "TBD-M1-L02"
+  status: "not-recorded"
+freePreview: false
+edition: "gotphoto-pixnub"
+downloads:
+  - file: "downloads/M1L2_Hierarchy_Planner.xlsx"
+    label: "Hierarchy Planner (Excel)"
+    type: "xlsx"
+    bytes: 17918
+  - file: "downloads/M1L2_Label_Rules_Card.pdf"
+    label: "Label Rules Card (printable)"
+    type: "pdf"
+    bytes: 46184
+  - file: "downloads/M1L2_Example_Hierarchy.csv"
+    label: "Example hierarchy (CSV)"
+    type: "csv"
+    bytes: 311
+draft: true
+---
+
+{/* Video: placeholder TBD-M1-L02. Script is in Module1_Lesson2_Package docx, section 2. */}
+
+## Why structure gets its own lesson
+
+In Lesson 1 we made sure every kid is one row, with first and last names in the right columns and a parent email where there should be one. That's clean. It isn't *organized* yet.
+
+Structure is about where each athlete lives: which organization, which division, which team. That sounds like filing. It's actually the decision that everything downstream leans on:
+
+- **GotPhoto** groups the contacts using these levels.
+- **Entagged**, on photo day, needs to show athletes under the team you expect, so you're not scrolling while a kid waits. (We test this in Lesson 5.)
+- **After photo day**, the automation builds folder and file names from the team label. "Varsity" becomes a folder called `Varsity` and a file called `Varsity_Avery_Sample_12.png`. (That's Module 3: Automation that Prevents Burnout.)
+
+So a sloppy label doesn't stay a sloppy label. It turns into a sloppy folder, then a parent who can't find their kid's gallery. Five minutes of deciding now beats an hour of renaming later.
+
+![The roster labels you pick now become GotPhoto groups, Entagged search results and, after photo day, folder and file names.](./images/M1L2_label_to_filename.png)
+
+## The three levels
+
+Every row in the template has three organization columns. Here's what goes in each:
+
+| Column (GotPhoto field) | What goes in it | Examples |
+|---|---|---|
+| **Institution** | The whole job: the league, the school, the organization. One value for the entire roster. | EXAMPLE YBA · EXAMPLE HS |
+| **Group** | The level inside the institution: sport, division, grade, age group. | Girls Basketball · 6th Grade · U10 |
+| **Teacher (Coach Name/Team Name)** | The team-level label. For sports that's usually the team or coach; for schools it's the teacher. | Varsity · JV · Coach Fakename · Ms. Example |
+
+That's my standard setup: **Institution → Group → Teacher / Team.** It isn't sacred. A small league with one division might barely use Group. A school uses grade and teacher. Adapt it to the organization. What you can't do is make it up fresh on every row.
+
+![Same three levels, two kinds of clients. Example data only.](./images/M1L2_hierarchy.png)
+
+{/* QUESTION FOR SEAN: In your real jobs, which column carries the team name that ends up in file names: Group or Teacher? Your saved outputs build the team from the photo export's **Group** column, and the tool review found you sometimes copy Group into Teacher by hand before importing into the old sheet. Should students put the team label in Group, in Teacher, or in both? */}
+
+
+## Pick the hierarchy before you touch a single row
+
+Here's the lazy way. Don't fix rows one at a time and hope they end up consistent. Decide the structure first, write it down, then make the rows match the list.
+
+1. **Name the job.** That's your Institution. Type it once, copy it down. Every row gets the exact same value.
+2. **List the Groups.** How does the client split the job? By sport? Grade? Age? Write every Group label exactly as it will appear.
+3. **List the teams under each Group.** Same deal: exact spelling, one line per team.
+4. **Count.** Roughly how many athletes per team? If the client said there are eight teams and your list has nine, you've just found a typo before it became a GotPhoto group.
+
+That list is your **label list**. It lives on the Hierarchy Planner that comes with this lesson. From now on, a team label is only "right" if it matches the list character for character.
+
+## Label rules (the boring ones that save you)
+
+| Rule | Why |
+|---|---|
+| **One team, one label.** | If the same team shows up as "Girls BB" in one place and "Girls Basketball" in another, software sees two teams. Pick one. |
+| **Same case, no stray spaces.** | "Varsity", "varsity " and "VARSITY" can be three different teams to software, and the mess follows the team into GotPhoto and your file names. |
+| **Short and plain.** | The label becomes part of every file name for that team. "Varsity" beats "Varsity Girls Team 2026 (Home Games)". |
+| **Watch out for slashes and date-looking labels.** | A group like "1/2", "3/4" or "8-10" can be turned into a date by Excel or Google Sheets. A slash also can't be part of a Windows folder name. More on this below. |
+| **Format the jersey column as text.** | Spreadsheets "helpfully" turn 007 into 7, and a lone 0 can vanish. The Lesson 1 template already formats these cells as text. Don't paste over that formatting. |
+
+### The "1/2" problem, in plain English
+
+Say a league has a combined 1st and 2nd grade team, and the client calls it "1/2". Open that in a spreadsheet and you might get "2-Jan". Now you have a team called January 2nd.
+
+Three habits keep you safe:
+
+- Keep the template's text formatting. Paste values into it rather than re-typing the column format.
+- After you import, don't open GotPhoto's exported CSVs in Excel and hit Save. If you need to look, look, then close without saving.
+- Know what happens later: the Photo Day Automation tool on the course site writes "1/2" as `1&2` in the Pixnub files and `1_2` in folder and file names, and it flags any team name that already looks like a date so you can go back to the original GotPhoto file.
+
+{/* QUESTION FOR SEAN: Do you rename slash teams like "1/2" in the roster before import, or leave the client's label alone and let the automation handle it? */}
+
+
+## Jersey numbers: decide on purpose
+
+In Lesson 1 you decided whether this job needs jersey numbers. Now make that decision real:
+
+- **Yes:** every athlete who has a number gets it, in the Identifier (Jersey Number) column, as text. 0, 00 and 007 are all different and all legal.
+- **No:** leave the column empty for the whole job. An empty column on purpose is fine. A half-filled column is a question you'll have to answer at 11 p.m. after photo day.
+
+Jersey numbers show up at the end of the file name (`Varsity_Avery_Sample_12.png`). After photo day, the automation tool warns you about two kids with the same number on the same team, and lists anyone missing a number. Much nicer to catch it now.
+
+## Siblings and coaches
+
+**Siblings** are separate athletes, so they're separate rows, even when they share one parent email.
+
+{/* QUESTION FOR SEAN: Does GotPhoto treat two contacts with the same parent email as one family, or as two separate buyers? And is there anything you do in the roster for siblings so the sibling sequence in Module 2 (Capture Rules that Prevent Choices) works? */}
+
+
+**Coaches:** in Module 2, the coach's solo photo gets tagged under the coach's own name. That only works if the coach can be found on photo day.
+
+{/* QUESTION FOR SEAN: Do you add coaches to the roster as their own rows during prep? If so, what goes in each column for a coach (Group/Team, Identifier blank, parent fields blank)? Older outputs also used names like `<Team>_coach_<n>`. Which is current? */}
+
+
+## Where this is going: the course site tool
+
+Right now this structure lives in a spreadsheet and your head. The **Photo Day Automation** tool on the course site runs in your browser (nothing uploads anywhere) and, in its first release, works with the GotPhoto exports *after* photo day. It's the safety net that catches team names that turned into dates, missing teams, duplicate jerseys and two institutions in one job.
+
+A **roster prep helper**, which takes a messy client roster and turns it into a clean GotPhoto import file, is planned for a later release. Until it ships, the Hierarchy Planner in this lesson is the tool.
+
+## Key takeaways
+
+- Decide the hierarchy once, write it down, then make every row match.
+- One team, one label, one spelling. Short and plain.
+- Watch slashes and date-looking labels; keep jersey numbers as text.
+- The label you choose today becomes a folder and file name later. Choose like it matters, because it does.
+
+## Do this now
+
+1. **Open the Hierarchy Planner** and save a copy named for the job.
+2. **Type the Institution once.** Use the same value you'll put in every roster row.
+3. **List every Group and every team** exactly as they'll appear, with a rough athlete count per team.
+4. **Check the count** against what the client told you. Extra or missing teams get resolved now, with the client if needed.
+5. **Clear every flag in the Check column** (spaces, slashes, capital-letter duplicates).
+6. **Make the roster match the list.** In your cleaned Lesson 1 roster, fix the Institution, Group and Teacher columns so every value appears on the label list. Use copy and paste or a dropdown, not retyping.
+7. **Finalize the jersey column:** all filled or intentionally empty, stored as text.
+8. **Save the import file** and keep the planner with the job. You'll use the label list again on photo day and after it.
+9. **Move on to Lesson 3** to import into GotPhoto and verify the mapping.
+
+## Downloads
+
+- [Hierarchy Planner (Excel)](./downloads/M1L2_Hierarchy_Planner.xlsx)
+- [Label Rules Card (printable)](./downloads/M1L2_Label_Rules_Card.pdf)
+- [Example hierarchy (CSV)](./downloads/M1L2_Example_Hierarchy.csv)
+
+**Next:** Lesson 3: Import the Roster and Confirm the GotPhoto Fields.

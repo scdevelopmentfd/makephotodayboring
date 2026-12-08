@@ -24,7 +24,7 @@ async function Syllabus() {
               return (
                 <li key={lesson.slug} className="flex flex-col gap-1 border-t border-brown/10 py-3 sm:flex-row sm:items-baseline sm:justify-between">
                   <Link href={href} className="font-extrabold text-teal">
-                    {lesson.position}. {lesson.title}
+                    {lesson.position === 0 ? `Overview. ${lesson.title}` : `${lesson.position}. ${lesson.title}`}
                   </Link>
                   <span className="text-sm font-bold text-brown-soft">
                     {lesson.freePreview ? "Free" : open ? "Included" : "Included with the guide"}

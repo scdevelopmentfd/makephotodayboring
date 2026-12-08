@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { stripAuthorComments } from "@/lib/content/prepare-body";
 import type { Course, CourseModule, Lesson, LessonDownload } from "@/lib/content/types";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -19,15 +20,15 @@ function asDownloads(value: unknown, fileLabel: string): LessonDownload[] {
       throw new Error(`${fileLabel}: download ${index + 1} is not a mapping`);
     }
     const record = item as Record<string, unknown>;
-    const title = asString(record.title);
-    const file = asString(record.file);
+    const title = asString(record.title) || asString(record.label);
+    const file = asString(record.file).split("/").pop() ?? "";
     if (!title || !file) {
       throw new Error(`${fileLabel}: each download needs a title and a file`);
     }
     return {
       title,
       file,
-      description: asString(record.description),
+      description: asString(record.description) || asString(record.type),
     };
   });
 }
@@ -63,32 +64,57 @@ function readModule(dir: string): CourseModule {
   return { slug, title, summary, position, lessons };
 }
 
+function videoIdOf(data: Record<string, unknown>): string {
+  const direct = asString(data.videoId);
+  const video = data.video;
+  if (!video || typeof video !== "object" || Array.isArray(video)) return direct;
+  const record = video as Record<string, unknown>;
+  const id = asString(record.id);
+  const status = asString(record.status);
+  if (!id || status === "not-recorded" || id.startsWith("TBD-")) return "";
+  return id;
+}
+
+function durationOf(data: Record<string, unknown>): string {
+  if (typeof data.estimatedMinutes === "number") return `${data.estimatedMinutes} min`;
+  return asString(data.duration);
+}
+
 function readLesson(filePath: string, moduleSlug: string): Lesson {
   const raw = fs.readFileSync(filePath, "utf8");
   const parsed = matter(raw);
   const data = parsed.data as Record<string, unknown>;
   const fileSlug = path.basename(filePath).replace(/^\d+-/, "").replace(/\.mdx$/, "");
+  const declared = asString(data.slug);
+  const slug = declared || fileSlug;
   const title = asString(data.title);
-  const position = data.position;
-  if (!title || typeof position !== "number") {
-    throw new Error(`${filePath} needs title and position`);
+  const position =
+    typeof data.lesson === "number"
+      ? data.lesson
+      : typeof data.position === "number"
+        ? data.position
+        : fileSlug === "module-overview"
+          ? 0
+          : Number.NaN;
+  if (!title || !Number.isInteger(position)) {
+    throw new Error(`${filePath} needs title and a lesson number`);
   }
-  if (!SLUG.test(fileSlug)) {
+  if (!SLUG.test(slug)) {
     throw new Error(`${filePath} has a bad slug`);
   }
   return {
-    slug: fileSlug,
+    slug,
     title,
     summary: asString(data.summary),
     position,
     moduleSlug,
     freePreview: data.freePreview === true,
-    videoId: asString(data.videoId),
-    duration: asString(data.duration),
+    videoId: videoIdOf(data),
+    duration: durationOf(data),
     downloads: asDownloads(data.downloads, filePath),
     steps: asSteps(data.steps, filePath),
     toolLink: data.toolLink === true,
-    body: parsed.content.trim(),
+    body: stripAuthorComments(parsed.content),
   };
 }
 

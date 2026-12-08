@@ -115,7 +115,7 @@ steps:
 
 Put download files in `content/downloads/`. Names are lowercase letters, numbers, dots, and hyphens. The body is Markdown. The site does not run JSX from these files, so a stray brace will not break the build. Say **Placeholder lesson** at the top until the real copy is in. Module titles live in each `module.json`.
 
-Only `prep-that-prevents-chaos/start-with-clean-data` is free. Everything else needs course access. Marking a lesson complete is stored in `progress`.
+Module 1 is the real lesson text. Modules 2 to 4 are still placeholders. Only `prep-that-prevents-chaos/start-with-clean-data` is free, including its downloads and diagram. Everything else needs course access. Notes marked `QUESTION FOR SEAN` stay in the MDX source as comments and are stripped before a page renders. Three GotPhoto screenshots were left out of the repo; those spots say "Screenshot coming soon." Marking a lesson complete is stored in `progress`.
 
 ## Photo Day Automation mount contract
 

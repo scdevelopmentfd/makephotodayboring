@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { Lesson, LessonDownload } from "@/lib/content/types";
 
-const FILE_NAME = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
+const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 export function findLessonDownload(lesson: Lesson, file: string): LessonDownload | null {
   if (!FILE_NAME.test(file)) return null;
@@ -17,7 +17,17 @@ export function downloadFilePath(file: string): string | null {
 }
 
 export function downloadContentType(file: string): string {
-  if (file.endsWith(".csv")) return "text/csv; charset=utf-8";
-  if (file.endsWith(".md")) return "text/markdown; charset=utf-8";
+  const lower = file.toLowerCase();
+  if (lower.endsWith(".csv")) return "text/csv; charset=utf-8";
+  if (lower.endsWith(".md")) return "text/markdown; charset=utf-8";
+  if (lower.endsWith(".pdf")) return "application/pdf";
+  if (lower.endsWith(".xlsx")) {
+    return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  }
+  if (lower.endsWith(".docx")) {
+    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
   return "application/octet-stream";
 }

@@ -5,6 +5,7 @@ import { safeNextPath } from "@/lib/paths";
 import { selectCourseTier } from "@/lib/pricing";
 import { bunnyEmbedToken } from "@/lib/bunny";
 import { downloadFilePath, findLessonDownload } from "@/lib/downloads";
+import { isComingSoonScreenshot, stripAuthorComments } from "@/lib/content/prepare-body";
 import type { Lesson } from "@/lib/content/types";
 
 const NOW = new Date("2026-06-01T00:00:00.000Z");
@@ -149,9 +150,14 @@ describe("download paths", () => {
 
   it("allows a listed file and rejects traversal", () => {
     expect(findLessonDownload(lesson, "roster-template.csv")?.title).toBe("Roster");
+    expect(findLessonDownload(lesson, "M1L1_Clean_Roster_Template.xlsx")?.title).toBeUndefined();
     expect(findLessonDownload(lesson, "../secret.csv")).toBeNull();
     expect(findLessonDownload(lesson, "other.csv")).toBeNull();
     expect(downloadFilePath("../secret.csv")).toBeNull();
     expect(downloadFilePath("roster-template.csv")).toMatch(/content\/downloads\/roster-template\.csv$/);
+    expect(downloadFilePath("M1L1_Clean_Roster_Template.xlsx")).toMatch(/M1L1_Clean_Roster_Template\.xlsx$/);
+    expect(isComingSoonScreenshot("./images/figure1_import_screen.jpg")).toBe(true);
+    expect(isComingSoonScreenshot("./images/figure4_lighting_diagram.png")).toBe(false);
+    expect(stripAuthorComments("Hello\n{/* QUESTION FOR SEAN: secret */}\nAfter")).toBe("Hello\n\nAfter");
   });
 });

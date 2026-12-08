@@ -30,17 +30,17 @@ export function fixtureViewer(): Viewer {
       },
       {
         moduleSlug: "prep-that-prevents-chaos",
-        lessonSlug: "confirm-the-job",
+        lessonSlug: "structure-the-spreadsheet-for-gotphoto",
         completedAt: "2026-11-03T15:00:00.000Z",
       },
       {
         moduleSlug: "prep-that-prevents-chaos",
-        lessonSlug: "the-roster-template",
+        lessonSlug: "import-the-roster-and-confirm-the-gotphoto-fields",
         completedAt: "2026-11-04T15:00:00.000Z",
       },
       {
         moduleSlug: "prep-that-prevents-chaos",
-        lessonSlug: "gear-that-does-not-surprise-you",
+        lessonSlug: "make-gotphoto-handle-the-repetitive-communication",
         completedAt: "2026-11-05T15:00:00.000Z",
       },
     ],

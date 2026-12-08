@@ -53,18 +53,18 @@ export function LessonView({
             <p className="mt-2 max-w-md font-heading text-3xl">
               {lesson.videoId && !videoConfigured
                 ? "The player keys are not set yet."
-                : "This is where the lesson video will play."}
+                : "The lesson video will play here."}
             </p>
             <p className="mt-2 text-sm text-cream/80">
-              {lesson.duration ? `Planned length ${lesson.duration}. ` : ""}
-              Nothing is recorded into this placeholder.
+              {lesson.duration ? `About ${lesson.duration}. ` : ""}
+              It is not recorded yet.
             </p>
           </div>
         )}
       </div>
 
       <div className="mt-8">
-        <MarkdownBody source={lesson.body} />
+        <MarkdownBody source={lesson.body} moduleSlug={lesson.moduleSlug} lessonSlug={lesson.slug} />
       </div>
 
       {lesson.steps.length > 0 ? (

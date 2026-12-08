@@ -98,6 +98,31 @@ summary::-webkit-details-marker {
   list-style: disc;
 }
 
+.prose-lesson ol {
+  margin: 0.8rem 0;
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+
+.prose-lesson li {
+  margin: 0.35rem 0;
+}
+
+.screenshot-soon {
+  margin: 1.5rem 0;
+  display: flex;
+  min-height: 12rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
+  border: 2px dashed #1f4e5f;
+  background: #fffbf3;
+  padding: 1.5rem;
+  text-align: center;
+  font-weight: 800;
+  color: #1f4e5f;
+}
+
 .prose-lesson a,
 .prose-legal a {
   color: var(--color-teal);
