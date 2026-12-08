@@ -115,7 +115,21 @@ steps:
 
 Put download files in `content/downloads/`. Names are lowercase letters, numbers, dots, and hyphens. The body is Markdown. The site does not run JSX from these files, so a stray brace will not break the build. Say **Placeholder lesson** at the top until the real copy is in. Module titles live in each `module.json`.
 
-Module 1 is the real lesson text. Modules 2 to 4 are still placeholders. Only `prep-that-prevents-chaos/start-with-clean-data` is free, including its downloads and diagram. Everything else needs course access. Notes marked `QUESTION FOR SEAN` stay in the MDX source as comments and are stripped before a page renders. Three GotPhoto screenshots were left out of the repo; those spots say "Screenshot coming soon." Marking a lesson complete is stored in `progress`.
+Module 1 is the real lesson text. Modules 2 to 4 are still placeholders. Only `prep-that-prevents-chaos/start-with-clean-data` is free, including its downloads and diagram. Everything else needs course access, unless the review preview is on (below). Notes marked `QUESTION FOR SEAN` stay in the MDX source as comments and are stripped before a page renders. Three GotPhoto screenshots were left out of the repo; those spots say "Screenshot coming soon." Marking a lesson complete is stored in `progress`.
+
+## Review preview
+
+A host with no Supabase project can open every lesson for reading:
+
+```bash
+PREVIEW_UNLOCK_LESSONS=1
+```
+
+That is the exact value. Anything else, including leaving it unset, keeps the paywall. If `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, or `SUPABASE_SERVICE_ROLE_KEY` is set, the flag is ignored. Login, checkout, the dashboard, and `/tool` stay gated. A banner on every page says accounts and checkout are off.
+
+`GET /api/health` is unchanged, and the proxy does not redirect it, so a Render health check keeps working on the preview.
+
+Hosts on `*.onrender.com` (and the preview flag) send `X-Robots-Tag: noindex, nofollow` and a robots.txt that disallows everything. A custom production domain stays crawlable.
 
 ## Photo Day Automation mount contract
 

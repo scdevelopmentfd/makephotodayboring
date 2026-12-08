@@ -87,8 +87,10 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-14">
           <h2 className="text-4xl">The four modules</h2>
           <p className="mt-3 max-w-2xl text-cream/90">
-            Module titles are the real outline. Lesson pages are labeled placeholders until I record them.
-            Lesson 1 is free so you can see the shape of the thing.
+            Module 1 is written, start to finish. I have not filmed it yet, so you get the words and the
+            files first, which is the less glamorous half and also the half that keeps Saturday boring.
+            Modules 2, 3, and 4 are still on the way. Lesson 1 is free if you want to see whether you can
+            stand my voice for eight lessons.
           </p>
           <ol className="mt-8 grid gap-4 md:grid-cols-2">
             {course.modules.map((mod) => (

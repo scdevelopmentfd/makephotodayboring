@@ -7,6 +7,7 @@ import { gateLesson } from "@/lib/access";
 import { signLessonVideo } from "@/lib/bunny";
 import { getCourse } from "@/lib/content/course";
 import { findLesson } from "@/lib/content/load-course";
+import { previewLessonsUnlocked } from "@/lib/flags";
 import { lessonHref } from "@/lib/paths";
 import { getViewer } from "@/lib/viewer";
 
@@ -24,15 +25,17 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
   const course = await getCourse();
   const found = findLesson(course, moduleSlug, lessonSlug);
   if (!found) notFound();
-  const viewer = await getViewer();
+  const viewer = previewLessonsUnlocked() ? null : await getViewer();
   const nextPath = lessonHref(moduleSlug, lessonSlug);
-  const gate = gateLesson({
-    signedIn: Boolean(viewer),
-    freePreview: found.lesson.freePreview,
-    grants: viewer?.grants ?? [],
-    now: new Date(),
-    next: nextPath,
-  });
+  const gate = previewLessonsUnlocked()
+    ? ({ kind: "allow" } as const)
+    : gateLesson({
+        signedIn: Boolean(viewer),
+        freePreview: found.lesson.freePreview,
+        grants: viewer?.grants ?? [],
+        now: new Date(),
+        next: nextPath,
+      });
 
   if (gate.kind === "login") {
     return (

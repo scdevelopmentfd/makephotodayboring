@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { hasCourseAccess } from "@/lib/access";
+import { previewLessonsUnlocked } from "@/lib/flags";
 import { getCourse } from "@/lib/content/course";
 import { fileNameFromMarkdownPath } from "@/lib/content/prepare-body";
 import { downloadContentType } from "@/lib/downloads";
@@ -34,7 +35,7 @@ export async function GET(_request: Request, context: { params: Promise<Params> 
     return new Response("Not found", { status: 404 });
   }
   const isPublic = inModule.some((lesson) => lesson.freePreview && referencedBy(lesson.body, file));
-  if (!isPublic) {
+  if (!isPublic && !previewLessonsUnlocked()) {
     const viewer = await getViewer();
     const allowed = viewer ? hasCourseAccess(viewer.grants, new Date()) : false;
     if (!allowed) {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { hasCourseAccess } from "@/lib/access";
+import { previewLessonsUnlocked } from "@/lib/flags";
 import { getCourse } from "@/lib/content/course";
 import { lessonHref } from "@/lib/paths";
 import { getViewer } from "@/lib/viewer";
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: "The guide" };
 
 async function Syllabus() {
   const [course, viewer] = await Promise.all([getCourse(), getViewer()]);
-  const open = viewer ? hasCourseAccess(viewer.grants, new Date()) : false;
+  const preview = previewLessonsUnlocked();
+  const open = preview || (viewer ? hasCourseAccess(viewer.grants, new Date()) : false);
   return (
     <div className="mt-8 space-y-8">
       {course.modules.map((mod) => (
@@ -27,7 +29,7 @@ async function Syllabus() {
                     {lesson.position === 0 ? `Overview. ${lesson.title}` : `${lesson.position}. ${lesson.title}`}
                   </Link>
                   <span className="text-sm font-bold text-brown-soft">
-                    {lesson.freePreview ? "Free" : open ? "Included" : "Included with the guide"}
+                    {lesson.freePreview ? "Free" : preview ? "Open for review" : open ? "Included" : "Included with the guide"}
                   </span>
                 </li>
               );
@@ -45,8 +47,8 @@ export default function CoursePage() {
       <p className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">Syllabus</p>
       <h1 className="mt-2 text-4xl text-teal sm:text-5xl">Four modules. That is the whole guide.</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8">
-        Lesson 1 is free. Everything else opens when you buy. The words inside the lessons are placeholders
-        except for these module titles.
+        Module 1 is written. The videos are still coming, so that big teal box is me admitting I have not sat
+        down and talked yet. Modules 2, 3, and 4 are next. Lesson 1 is free. The rest opens when you buy.
       </p>
       <Suspense fallback={<p className="mt-8">Loading the syllabus…</p>}>
         <Syllabus />

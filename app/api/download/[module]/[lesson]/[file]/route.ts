@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import { canDownloadLesson } from "@/lib/access";
+import { previewLessonsUnlocked } from "@/lib/flags";
 import { getCourse } from "@/lib/content/course";
 import { findLesson } from "@/lib/content/load-course";
 import { downloadContentType, downloadFilePath, findLessonDownload } from "@/lib/downloads";
@@ -14,12 +15,14 @@ export async function GET(_request: Request, context: { params: Promise<Params> 
   const download = findLessonDownload(found.lesson, file);
   const fullPath = downloadFilePath(file);
   if (!download || !fullPath) return new Response("Not found", { status: 404 });
-  const viewer = await getViewer();
-  const allowed = canDownloadLesson({
-    freePreview: found.lesson.freePreview,
-    grants: viewer?.grants ?? [],
-    now: new Date(),
-  });
+  const viewer = previewLessonsUnlocked() ? null : await getViewer();
+  const allowed =
+    previewLessonsUnlocked() ||
+    canDownloadLesson({
+      freePreview: found.lesson.freePreview,
+      grants: viewer?.grants ?? [],
+      now: new Date(),
+    });
   if (!allowed) {
     return new Response(viewer ? "Purchase required" : "Sign in required", { status: viewer ? 403 : 401 });
   }
