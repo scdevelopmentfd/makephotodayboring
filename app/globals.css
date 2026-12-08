@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #fdf6e7;
+  --color-cream-deep: #f3e6c8;
+  --color-paper: #fffbf3;
+  --color-terracotta: #d2693a;
+  --color-terracotta-deep: #a84b28;
+  --color-teal: #1f4e5f;
+  --color-teal-dark: #163844;
+  --color-mustard: #e8b04a;
+  --color-brown: #4a3425;
+  --color-brown-soft: #6b5142;
+  --font-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-nunito), "Nunito", sans-serif;
+}
+
+:root {
+  --pda-color-bg: #fdf6e7;
+  --pda-color-surface: #fffbf3;
+  --pda-color-text: #4a3425;
+  --pda-color-primary: #1f4e5f;
+  --pda-color-accent: #d2693a;
+  --pda-color-danger: #8c2f27;
+  --pda-color-warn: #e8b04a;
+  --pda-radius: 16px;
+  --pda-font-body: var(--font-nunito), "Nunito", sans-serif;
+  --pda-font-heading: var(--font-fraunces), Georgia, serif;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-brown);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 50;
+  border-radius: 999px;
+  background: var(--color-teal);
+  color: var(--color-cream);
+  padding: 0.6rem 1rem;
+  font-weight: 800;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose-lesson p,
+.prose-legal p {
+  margin: 0.9rem 0;
+  line-height: 1.7;
+}
+
+.prose-lesson h2,
+.prose-legal h2 {
+  margin-top: 1.8rem;
+  color: var(--color-teal);
+  font-size: 1.6rem;
+}
+
+.prose-lesson ul,
+.prose-legal ul {
+  margin: 0.8rem 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.prose-lesson a,
+.prose-legal a {
+  color: var(--color-teal);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+
+.prose-lesson blockquote {
+  margin: 1.2rem 0;
+  border-left: 4px solid var(--color-mustard);
+  background: #fff8e4;
+  padding: 0.9rem 1rem;
+  border-radius: 0 1rem 1rem 0;
+  color: var(--color-brown);
+}
+
+.ticket {
+  background:
+    radial-gradient(circle at 0 18px, transparent 10px, var(--color-paper) 11px) left / 12px 100% repeat-y,
+    radial-gradient(circle at 100% 18px, transparent 10px, var(--color-paper) 11px) right / 12px 100% repeat-y,
+    var(--color-paper);
+}

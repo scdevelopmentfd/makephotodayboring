@@ -1,0 +1,13 @@
+{
+  "name": "@photo-dad/photo-day-automation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Photo Day Automation. Placeholder export until the tool is built in this folder.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

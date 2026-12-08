@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PhotoDayAutomation } from "@photo-dad/photo-day-automation";
+import { CheckoutButton } from "@/components/checkout-button";
+import { btnPrimary } from "@/components/styles";
+import { gateTool } from "@/lib/access";
+import { formatUsd, checkoutConfigured, PRICING } from "@/lib/pricing";
+import { toolConfig } from "@/lib/tool-config";
+import { getViewer } from "@/lib/viewer";
+
+export const metadata: Metadata = { title: "Photo Day Automation" };
+
+export default async function ToolPage() {
+  const viewer = await getViewer();
+  const gate = gateTool({
+    signedIn: Boolean(viewer),
+    grants: viewer?.grants ?? [],
+    now: new Date(),
+    next: "/tool",
+  });
+  if (gate.kind === "login") redirect("/login?next=/tool");
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <p className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">Included with the guide</p>
+      <h1 className="mt-2 text-4xl text-teal">Photo Day Automation</h1>
+      {gate.kind === "allow" ? (
+        <div className="mt-6">
+          <PhotoDayAutomation config={toolConfig(false)} />
+        </div>
+      ) : null}
+      {gate.kind === "renew-tool" ? (
+        <section className="mt-6 rounded-3xl border border-brown/10 bg-paper p-6">
+          <h2 className="text-2xl text-teal">The tool year has ended</h2>
+          <p className="mt-3 leading-7">
+            You still have the course and the downloads. Photo Day Automation needs another 12 months, which
+            is {formatUsd(PRICING.toolRenewalCents)} paid once. It is not a subscription.
+          </p>
+          {checkoutConfigured() ? (
+            <div className="mt-5">
+              <CheckoutButton product="tool_renewal" label={`Renew for ${formatUsd(PRICING.toolRenewalCents)}`} />
+            </div>
+          ) : (
+            <p className="mt-4 text-sm font-bold">Renewal checkout is not configured in this environment.</p>
+          )}
+        </section>
+      ) : null}
+      {gate.kind === "buy-course" ? (
+        <section className="mt-6 rounded-3xl border border-brown/10 bg-paper p-6">
+          <h2 className="text-2xl text-teal">The tool comes with the guide</h2>
+          <p className="mt-3 leading-7">
+            Buying the guide opens the lessons for good and this tool for 12 months. You can poke the public
+            demo without an account.
+          </p>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <Link href="/pricing" className={btnPrimary}>
+              See pricing
+            </Link>
+            <Link href="/demo" className="self-center font-extrabold text-teal">
+              Open the demo
+            </Link>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,52 @@
+# Blueprint for the course site. autoDeploy is off so applying this file
+# does not ship a service until you turn deploys on. Do not put secret values here.
+services:
+  - type: web
+    name: makephotodayboring
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: main
+    autoDeploy: false
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_PRICE_COURSE_FOUNDING
+        sync: false
+      - key: STRIPE_PRICE_COURSE_REGULAR
+        sync: false
+      - key: STRIPE_PRICE_TOOL_RENEWAL
+        sync: false
+      - key: FOUNDING_CAP
+        value: "40"
+      - key: TOOL_ACCESS_MONTHS
+        value: "12"
+      - key: BUNNY_STREAM_LIBRARY_ID
+        sync: false
+      - key: BUNNY_STREAM_TOKEN_KEY
+        sync: false
+      - key: BUNNY_STREAM_EMBED_HOST
+        value: iframe.mediadelivery.net
+      - key: BUNNY_TOKEN_TTL_SECONDS
+        value: "3600"
+      - key: LEGAL_ENTITY
+        value: Photo Dad Sports Photography
+      - key: SUPPORT_EMAIL
+        sync: false
