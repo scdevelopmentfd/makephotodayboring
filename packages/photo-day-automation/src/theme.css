@@ -1,0 +1,16 @@
+/*
+  Defaults for Photo Day Automation. The course site sets the same variables
+  on :root (Feet Up). A standalone build can import this file.
+*/
+:root {
+  --pda-color-bg: #fdf6e7;
+  --pda-color-surface: #fffbf3;
+  --pda-color-text: #4a3425;
+  --pda-color-primary: #1f4e5f;
+  --pda-color-accent: #d2693a;
+  --pda-color-danger: #8c2f27;
+  --pda-color-warn: #e8b04a;
+  --pda-radius: 16px;
+  --pda-font-body: "Nunito", sans-serif;
+  --pda-font-heading: "Fraunces", Georgia, serif;
+}

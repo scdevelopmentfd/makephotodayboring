@@ -1,0 +1,136 @@
+---
+title: "Start With Clean Data"
+module: 1
+moduleTitle: "Prep that Prevents Chaos"
+moduleSlug: "prep-that-prevents-chaos"
+lesson: 1
+slug: "start-with-clean-data"
+summary: "Turn whatever roster the client sends into one clean, consistent spreadsheet with the right GotPhoto columns and a parent email wherever there should be one."
+estimatedMinutes: 15
+video:
+  provider: "bunny"
+  id: "TBD-M1-L01"
+  status: "not-recorded"
+freePreview: true
+edition: "gotphoto-pixnub"
+downloads:
+  - file: "downloads/M1L1_Clean_Roster_Template.xlsx"
+    label: "Clean Roster Template (Excel)"
+    type: "xlsx"
+    bytes: 20683
+  - file: "downloads/M1L1_Clean_Roster_Template.csv"
+    label: "Clean Roster Template (CSV)"
+    type: "csv"
+    bytes: 805
+  - file: "downloads/M1L1_Roster_Intake_Checklist.pdf"
+    label: "Roster Intake Checklist (printable)"
+    type: "pdf"
+    bytes: 53961
+draft: true
+---
+
+{/* Video: placeholder TBD-M1-L01. Script is in Module1_Lesson1_Package docx, section 2. */}
+
+## Why clean data is the first lesson
+
+**Bad data creates work later.** One missing name or inconsistent team label can turn into a sorting problem, a delivery problem, or a parent communication problem once hundreds of athletes are involved.
+
+**The roster is the foundation for everything else in this module.** The GotPhoto import, the automated registration email, the Entagged lookup on photo day, and gallery delivery all run off this one spreadsheet. If the spreadsheet is wrong, every system downstream is wrong: automatically, and at scale.
+
+![One roster feeds everything.](./images/M1L1_data_flow.png)
+
+**The core rule applies here first:** don't solve problems on photo day that you could have solved yesterday. A misspelled team name costs ten seconds at your desk. On photo day it costs a line of kids waiting while you search for a team that doesn't exist.
+
+## What data to collect from the client
+
+These are the fields I use. The exact hierarchy can be adapted to the organization, but the columns should stay deliberate and consistent.
+
+| Collect | Why it exists |
+|---|---|
+| Athlete first name / last name | How the athlete is found on photo day and how the gallery is labeled. Separate columns, always. |
+| Institution | Highest level of the organization or job grouping (example: CMYBA / CMHS). |
+| Group | Sport, division, grade level, age group, or another level within the institution. |
+| Teacher (Coach Name / Team Name) | Coach name, team name, or a play-level label such as Varsity / JV / Freshman. This is the team-workflow level. |
+| Jersey number (optional) | Jersey number or another unique athlete identifier. Decide per job whether you need it. |
+| Parent first & last name | Primary parent / buyer. |
+| Parent email | Primary communication and gallery delivery address. This is what makes the automation work. |
+| Parent phone (optional) | Useful if SMS communication is part of the workflow. |
+| Second parent name & email (optional) | A second parent / buyer. |
+
+## The spreadsheet structure (GotPhoto contact fields)
+
+The template that comes with this lesson is built around GotPhoto contact fields. Use these exact column headers. They're the same ones shown on GotPhoto's "Confirm the columns" import screen.
+
+| GotPhoto Field | Status | How It Is Used |
+|---|---|---|
+| Student firstname | Required | Athlete first name. |
+| Student lastname | Required | Athlete last name. |
+| Institution | Required | Highest level of the organization or job grouping (example: CMYBA / CMHS). |
+| Group | Use as needed | Sport, division, grade level, age group, or another level within the institution. |
+| Teacher (Coach Name/Team Name) | Required for team workflow | Coach name, team name, or another useful play-level label such as Varsity / JV / Freshman. |
+| Identifier (Jersey Number) | Optional | Jersey number or another unique athlete identifier. |
+| Parent firstname (1) | Preferred | Primary parent / buyer first name. |
+| Parent lastname (1) | Preferred | Primary parent / buyer last name. |
+| Parent email (1) | Strongly recommended | Primary communication and gallery delivery address. |
+| Parent phone (1) | Optional | Useful if SMS communication is part of the workflow. |
+| Parent firstname (2) | Optional | Second parent / buyer. |
+| Parent lastname (2) | Optional | Second parent / buyer. |
+| Parent email (2) | Optional | Second parent / buyer email. |
+
+## The hierarchy, in one sentence
+
+**Institution → Group → Teacher / Team.** That's my example structure. A youth league might be CMYBA → Girls Basketball → Varsity. A school might be CMHS → 6th grade → the teacher's name. Adapt it to the organization, then keep it identical on every row. (Building the hierarchy in detail is Lesson 2.)
+
+## The cleanup: what "clean" actually means
+
+Straight from my "Before Importing" checklist. Each step exists for a reason:
+
+| Check | Why it exists |
+|---|---|
+| Standardize team, coach, division, and organization names. | "Varsity", "varsity " and "VARSITY" look the same to you. To software they can be three different teams. |
+| Remove accidental spaces and obvious duplicate records. | Stray spaces break matching; duplicates mean two records for one kid, and confused parents. |
+| Confirm names are in the correct first-name / last-name columns. | Clients send "Smith, Jane" in one cell all the time. Swapped names make searching and gallery labels wrong. |
+| Confirm the hierarchy makes sense: Institution → Group → Teacher / Team. | If the levels are mixed up, athletes land under the wrong team on photo day and in delivery. |
+| Decide whether jersey number is needed for this job. | It's optional. Make the decision now so the column is either filled in properly or intentionally empty. |
+| Check that the buyer email field is present for anyone who should receive automatic messages. | No email, no registration message, no gallery link. Automation can't message an empty cell. |
+
+> **IMPORTANT**
+>
+> The example file demonstrates the column structure, not a rule that every sample row is complete. In a real job, missing buyer contact information should be resolved before you rely on automated communication.
+
+
+{/* QUESTION FOR SEAN: What's your procedure when parent emails are missing? Send the list back to the client? Import without them? Collect on photo day? (Also on the v2 "still worth building" list: "what to do when the client roster is incomplete.") Script Part F has a placeholder. */}
+
+
+## Coming to the course site
+
+The **Photo Day Automation** tool on the course site runs in your browser, and nothing you load into it is uploaded anywhere. Its first release works with the GotPhoto exports after photo day (Module 3: Automation that Prevents Burnout). A **roster prep helper** that turns a messy client roster into a clean GotPhoto import file (trimming spaces, fixing ALL-CAPS names, merging a separate parent list, flagging missing or invalid parent emails) is planned for a later release. Until then, the template and checklist in this lesson are the tool.
+
+## Key takeaways
+
+- Every system in Module 1 runs off the roster. Fix the roster and you fix everything downstream.
+- Use the same column headers every job. Consistency is what makes the process repeatable, and boring.
+- Pick the hierarchy for this organization, then spell every label the same way, every row.
+- Missing parent emails are a pre-photo-day problem, not a photo-day problem.
+- Preparation is not extra work. It is work moved to a cheaper and calmer point in the process.
+
+## Do this now
+
+1. **Save a master copy of the template.** Keep Lesson1_Roster_Template.xlsx untouched. Make a copy for each job and name it for the organization and photo day.
+2. **Get the roster from the client.** Whatever format it arrives in, it gets moved into your template, not the other way around.
+3. **Copy the client data into the matching columns.** Don't rename, reorder or delete the header row. First and last names go in separate columns.
+4. **Pick the hierarchy for this organization.** Institution → Group → Teacher / Team. Write down the exact labels you'll use (e.g., "Girls Basketball", "Varsity") before you start fixing rows. (Lesson 2 goes deeper.)
+5. **Run the "Before Importing" checklist.** Standardize names, remove spaces and duplicates, check first/last columns, check the hierarchy, decide on jersey numbers, check buyer emails.
+6. **List anything missing.** Especially parent emails. Resolve missing buyer contact info with the client before you rely on automated communication.
+7. **Delete the yellow EXAMPLE rows.** Nothing fake goes into GotPhoto.
+8. **Save the import file.** Save the cleaned roster as your import file (the v2 sample uses CSV). Keep the .xlsx as your working copy.
+9. **Check off the Roster Intake Checklist** and file it with the job.
+10. **Move on to Lesson 2** to structure the hierarchy, then Lesson 3 to import and verify the fields.
+
+## Downloads
+
+- [Clean Roster Template (Excel)](./downloads/M1L1_Clean_Roster_Template.xlsx)
+- [Clean Roster Template (CSV)](./downloads/M1L1_Clean_Roster_Template.csv)
+- [Roster Intake Checklist (printable)](./downloads/M1L1_Roster_Intake_Checklist.pdf)
+
+**Next:** Lesson 2: Structure the Spreadsheet for GotPhoto.

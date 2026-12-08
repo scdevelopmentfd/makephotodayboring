@@ -1,0 +1,5 @@
+Student firstname,Student lastname,Institution,Group,Teacher (Coach Name/Team Name),Identifier (Jersey Number),Parent firstname (1),Parent lastname (1),Parent email (1),Parent phone (1),Parent firstname (2),Parent lastname (2),Parent email (2)
+EXAMPLE-Avery,Sample,EXAMPLE YBA,Girls Basketball,Varsity,12,EXAMPLE-Jordan,Sample,jordan.sample@example.com,555-0101,EXAMPLE-Casey,Sample,casey.sample@example.com
+EXAMPLE-Riley,Testcase,EXAMPLE YBA,Girls Basketball,JV,7,EXAMPLE-Morgan,Testcase,morgan.testcase@example.com,555-0102,,,
+EXAMPLE-Sam,Placeholder,EXAMPLE YBA,6th Grade,Coach Fakename,23,EXAMPLE-Taylor,Placeholder,taylor.placeholder@example.com,,,,
+EXAMPLE-Drew,Demo,EXAMPLE YBA,6th Grade,Coach Fakename,,EXAMPLE-Pat,Demo,pat.demo@example.com,555-0104,EXAMPLE-Chris,Demo,chris.demo@example.com
