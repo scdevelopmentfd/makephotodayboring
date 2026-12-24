@@ -28,14 +28,20 @@ services:
         sync: false
       - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
         sync: false
-      - key: STRIPE_PRICE_COURSE_FOUNDING
+      - key: STRIPE_PRICE_COURSE_UPFRONT
         sync: false
-      - key: STRIPE_PRICE_COURSE_REGULAR
+      - key: STRIPE_PRICE_TOOL_ANNUAL
         sync: false
-      - key: STRIPE_PRICE_TOOL_RENEWAL
+      - key: LICENSE_SIGNING_SECRET
         sync: false
-      - key: FOUNDING_CAP
-        value: "40"
+      - key: TOOL_DOWNLOAD_ROSTERSHOT
+        sync: false
+      - key: TOOL_DOWNLOAD_JOBFOLDERS
+        sync: false
+      - key: TOOL_DOWNLOAD_LEAGUECLEAN
+        sync: false
+      - key: TOOL_DOWNLOAD_ROSTERGRADE
+        sync: false
       - key: TOOL_ACCESS_MONTHS
         value: "12"
       - key: BUNNY_STREAM_LIBRARY_ID

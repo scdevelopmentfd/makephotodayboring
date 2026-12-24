@@ -15,8 +15,10 @@ export default function PrivacyPage() {
       <h2>Account and purchase</h2>
       <p>
         If you create an account, Supabase stores your email, your display name, and a password hash. If you
-        buy, Stripe stores the card payment and we store a customer id, the product, and whether access is
-        active. We store which lessons you mark complete. We do not sell that list.
+        buy, Stripe stores the card payment and we store a customer id, the subscription, the product, and
+        whether access is active. Desktop tools send a license key, app name, and version so we can check
+        whether tool access is still paid. We store which lessons you mark complete. We do not sell that
+        list.
       </p>
       <h2>Rosters</h2>
       <p>

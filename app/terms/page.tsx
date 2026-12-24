@@ -10,12 +10,13 @@ export default function TermsPage() {
       <h1 className="text-4xl text-teal">Terms</h1>
       <p>
         These terms are a placeholder. The seller is {legalEntity()}. The product is The Lazy Man&apos;s Guide
-        to Volume Photography: lifetime access to the course edition you bought, plus Photo Day Automation
-        for 12 months from that purchase.
+        to Volume Photography: lifetime access to the course edition you bought, plus 12 months of the tools
+        from that purchase.
       </p>
       <p>
-        Another 12 months of the tool is a separate one-time purchase. It is not a subscription and it does
-        not renew by itself. When the tool period ends, course pages and downloads stay available.
+        Starting in Year 2, tool access renews automatically at $100 a year until you cancel in the Stripe
+        Customer Portal. Canceling does not take away paid time already billed. When the tool period ends,
+        course pages and downloads stay available.
       </p>
       <p>
         The tool runs in your browser. You agree not to upload roster files to this website, because the

@@ -19,6 +19,10 @@ export type Viewer = {
   displayName: string | null;
   isAdmin: boolean;
   stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
+  subscriptionStatus: string | null;
+  cancelAtPeriodEnd: boolean;
+  subscriptionPeriodEnd: string | null;
   grants: AccessGrant[];
   progress: ProgressRow[];
 };
@@ -53,7 +57,9 @@ export async function getViewer(): Promise<Viewer | null> {
   let profile = (
     await supabase
       .from("profiles")
-      .select("email, display_name, is_admin, stripe_customer_id")
+      .select(
+        "email, display_name, is_admin, stripe_customer_id, stripe_subscription_id, subscription_status, cancel_at_period_end, subscription_period_end",
+      )
       .eq("id", user.id)
       .maybeSingle()
   ).data;
@@ -67,7 +73,9 @@ export async function getViewer(): Promise<Viewer | null> {
     profile = (
       await supabase
         .from("profiles")
-        .select("email, display_name, is_admin, stripe_customer_id")
+        .select(
+          "email, display_name, is_admin, stripe_customer_id, stripe_subscription_id, subscription_status, cancel_at_period_end, subscription_period_end",
+        )
         .eq("id", user.id)
         .maybeSingle()
     ).data;
@@ -89,6 +97,10 @@ export async function getViewer(): Promise<Viewer | null> {
     displayName: profile?.display_name ?? null,
     isAdmin: profile?.is_admin === true,
     stripeCustomerId: profile?.stripe_customer_id ?? null,
+    stripeSubscriptionId: profile?.stripe_subscription_id ?? null,
+    subscriptionStatus: profile?.subscription_status ?? null,
+    cancelAtPeriodEnd: profile?.cancel_at_period_end === true,
+    subscriptionPeriodEnd: profile?.subscription_period_end ?? null,
     grants: ((grantRows ?? []) as GrantRow[]).map(toGrant),
     progress: (progressRows ?? []).map((row) => ({
       moduleSlug: row.module_slug as string,

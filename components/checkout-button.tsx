@@ -5,12 +5,10 @@ import { btnCream, btnPrimary, btnSecondary } from "@/components/styles";
 
 export function CheckoutButton({
   product,
-  expect,
   label,
   tone = "primary",
 }: {
   product: "course" | "tool_renewal";
-  expect?: "founding" | "regular";
   label: string;
   tone?: "primary" | "secondary" | "cream";
 }) {
@@ -24,7 +22,7 @@ export function CheckoutButton({
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ product, expect }),
+        body: JSON.stringify({ product }),
       });
       const data = (await response.json()) as { url?: string; error?: string; login?: string };
       if (response.status === 401 && data.login) {

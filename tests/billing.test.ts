@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import Stripe from "stripe";
 import { applyStripeEvent } from "@/lib/billing/apply-event";
+import { checkoutAmountDueCents, checkoutLineItems } from "@/lib/billing/checkout-session";
 import type { StripeEventLike } from "@/lib/billing/types";
 import { hasCourseAccess, hasToolAccess } from "@/lib/access";
 import { addMonthsUtc } from "@/lib/dates";
+import { PRICING } from "@/lib/pricing";
 import { memoryStore, type StoredGrant } from "@/tests/memory-store";
 
 const USER = "user-1";
 const NOW = new Date("2026-06-01T12:00:00.000Z");
+const PERIOD_END = Math.floor(addMonthsUtc(NOW, 12).getTime() / 1000);
 
 function grantsOf(rows: StoredGrant[]) {
   return rows.map((row) => ({
@@ -18,7 +21,12 @@ function grantsOf(rows: StoredGrant[]) {
   }));
 }
 
-function checkout(id: string, purchase: "course" | "tool_renewal", paymentIntent: string): StripeEventLike {
+function checkout(
+  id: string,
+  purchase: "course" | "tool_renewal",
+  paymentIntent: string,
+  extra: Record<string, unknown> = {},
+): StripeEventLike {
   return {
     id,
     type: "checkout.session.completed",
@@ -29,15 +37,42 @@ function checkout(id: string, purchase: "course" | "tool_renewal", paymentIntent
         client_reference_id: USER,
         customer: "cus_1",
         payment_intent: paymentIntent,
+        subscription: "sub_1",
+        current_period_end: PERIOD_END,
         metadata: { purchase, user_id: USER },
+        ...extra,
       },
     },
   };
 }
 
+describe("checkout line items", () => {
+  it("charges $197 upfront plus $100 annual so Year 1 totals $297", () => {
+    const items = checkoutLineItems("course", {
+      courseUpfront: "price_upfront",
+      toolAnnual: "price_annual",
+    });
+    expect(items).toEqual([
+      { price: "price_upfront", quantity: 1, amountCents: 19700, recurring: false },
+      { price: "price_annual", quantity: 1, amountCents: 10000, recurring: true },
+    ]);
+    expect(checkoutAmountDueCents("course")).toBe(29700);
+    expect(PRICING.yearOneCents).toBe(29700);
+  });
+
+  it("renews existing course owners with only the $100 annual tool price", () => {
+    const items = checkoutLineItems("tool_renewal", {
+      courseUpfront: "price_upfront",
+      toolAnnual: "price_annual",
+    });
+    expect(items).toEqual([{ price: "price_annual", quantity: 1, amountCents: 10000, recurring: true }]);
+    expect(checkoutAmountDueCents("tool_renewal")).toBe(10000);
+  });
+});
+
 describe("stripe webhook effects", () => {
   it("a course purchase grants lifetime course access and 12 months of the tool", async () => {
-    const { store, grants, customers } = memoryStore();
+    const { store, grants, customers, licenses } = memoryStore();
     const result = await applyStripeEvent(checkout("evt_course", "course", "pi_course"), store, NOW, {
       toolMonths: 12,
     });
@@ -51,6 +86,7 @@ describe("stripe webhook effects", () => {
     expect(hasCourseAccess(grantsOf(grants), NOW)).toBe(true);
     expect(hasToolAccess(grantsOf(grants), NOW)).toBe(true);
     expect(hasToolAccess(grantsOf(grants), addMonthsUtc(NOW, 12))).toBe(false);
+    expect(licenses).toEqual([{ userId: USER, status: "active" }]);
   });
 
   it("applies the same event once", async () => {
@@ -62,78 +98,106 @@ describe("stripe webhook effects", () => {
     expect(grants).toHaveLength(2);
   });
 
-  it("a renewal extends the tool from its current end and does not grant the course", async () => {
+  it("invoice.paid extends the tool entitlement to the new period end", async () => {
     const { store, grants } = memoryStore();
     await applyStripeEvent(checkout("evt_course", "course", "pi_course"), store, NOW, { toolMonths: 12 });
-    const later = new Date("2026-12-01T12:00:00.000Z");
-    const result = await applyStripeEvent(checkout("evt_renew", "tool_renewal", "pi_renew"), store, later, {
-      toolMonths: 12,
-    });
-    expect(result).toEqual({ ok: true, effect: "granted_renewal" });
-    const renewal = grants.find((row) => row.paymentIntentId === "pi_renew");
-    expect(renewal?.access).toBe("tool");
-    expect(renewal?.startsAt.toISOString()).toBe("2027-06-01T12:00:00.000Z");
-    expect(renewal?.endsAt?.toISOString()).toBe("2028-06-01T12:00:00.000Z");
-    expect(hasCourseAccess(grantsOf(grants), new Date("2028-01-01T00:00:00.000Z"))).toBe(true);
-    expect(hasToolAccess(grantsOf(grants), new Date("2028-01-01T00:00:00.000Z"))).toBe(true);
+    const later = new Date("2027-06-01T12:00:00.000Z");
+    const nextEnd = addMonthsUtc(later, 12);
+    const result = await applyStripeEvent(
+      {
+        id: "evt_invoice",
+        type: "invoice.paid",
+        data: {
+          object: {
+            id: "in_renew",
+            paid: true,
+            status: "paid",
+            customer: "cus_1",
+            subscription: "sub_1",
+            payment_intent: "pi_renew",
+            period_end: Math.floor(nextEnd.getTime() / 1000),
+            billing_reason: "subscription_cycle",
+          },
+        },
+      },
+      store,
+      later,
+      { toolMonths: 12 },
+    );
+    expect(result).toEqual({ ok: true, effect: "renewed_tool" });
+    expect(hasCourseAccess(grantsOf(grants), later)).toBe(true);
+    expect(hasToolAccess(grantsOf(grants), later)).toBe(true);
+    expect(hasToolAccess(grantsOf(grants), nextEnd)).toBe(false);
     expect(grants.filter((row) => row.access === "course")).toHaveLength(1);
   });
 
-  it("a renewal after the tool lapses starts from now", async () => {
+  it("a lapsed course owner can re-subscribe without buying the course again", async () => {
     const { store, grants } = memoryStore();
     await applyStripeEvent(checkout("evt_course", "course", "pi_course"), store, NOW, { toolMonths: 12 });
     const after = new Date("2027-08-01T12:00:00.000Z");
-    await applyStripeEvent(checkout("evt_renew", "tool_renewal", "pi_renew"), store, after, { toolMonths: 12 });
-    const renewal = grants.find((row) => row.paymentIntentId === "pi_renew");
-    expect(renewal?.startsAt.toISOString()).toBe(after.toISOString());
-    expect(renewal?.endsAt?.toISOString()).toBe(addMonthsUtc(after, 12).toISOString());
+    const result = await applyStripeEvent(
+      checkout("evt_renew", "tool_renewal", "pi_renew", {
+        subscription: "sub_2",
+        current_period_end: Math.floor(addMonthsUtc(after, 12).getTime() / 1000),
+      }),
+      store,
+      after,
+      { toolMonths: 12 },
+    );
+    expect(result).toEqual({ ok: true, effect: "granted_renewal" });
     expect(hasCourseAccess(grantsOf(grants), after)).toBe(true);
     expect(hasToolAccess(grantsOf(grants), after)).toBe(true);
+    expect(grants.filter((row) => row.access === "course")).toHaveLength(1);
   });
 
-  it("a full refund of the course revokes that payment and leaves a later renewal", async () => {
-    const { store, grants } = memoryStore();
+  it("customer.subscription.deleted records cancel without cutting paid time early", async () => {
+    const { store, grants, subscriptions } = memoryStore();
     await applyStripeEvent(checkout("evt_course", "course", "pi_course"), store, NOW, { toolMonths: 12 });
-    const later = new Date("2026-12-01T12:00:00.000Z");
-    await applyStripeEvent(checkout("evt_renew", "tool_renewal", "pi_renew"), store, later, { toolMonths: 12 });
+    const result = await applyStripeEvent(
+      {
+        id: "evt_sub_deleted",
+        type: "customer.subscription.deleted",
+        data: {
+          object: {
+            id: "sub_1",
+            customer: "cus_1",
+            status: "canceled",
+            cancel_at_period_end: true,
+            current_period_end: PERIOD_END,
+            metadata: { user_id: USER },
+          },
+        },
+      },
+      store,
+      NOW,
+      { toolMonths: 12 },
+    );
+    expect(result).toMatchObject({ ok: true, effect: "subscription_updated" });
+    expect(subscriptions.get("sub_1")?.status).toBe("canceled");
+    expect(hasToolAccess(grantsOf(grants), NOW)).toBe(true);
+    expect(hasCourseAccess(grantsOf(grants), NOW)).toBe(true);
+  });
+
+  it("a full refund of the course revokes that payment", async () => {
+    const { store, grants, licenses } = memoryStore();
+    await applyStripeEvent(checkout("evt_course", "course", "pi_course"), store, NOW, { toolMonths: 12 });
     const refunded = await applyStripeEvent(
       {
         id: "evt_refund",
         type: "charge.refunded",
-        data: { object: { payment_intent: "pi_course", amount: 19700, amount_refunded: 19700 } },
+        data: {
+          object: { payment_intent: "pi_course", customer: "cus_1", amount: 29700, amount_refunded: 29700 },
+        },
       },
       store,
-      later,
+      NOW,
       { toolMonths: 12 },
     );
     expect(refunded.ok).toBe(true);
     if (refunded.ok) expect(refunded.effect).toBe("revoked");
-    const at = new Date("2027-08-01T00:00:00.000Z");
-    expect(hasCourseAccess(grantsOf(grants), at)).toBe(false);
-    expect(hasToolAccess(grantsOf(grants), at)).toBe(true);
-    expect(grants.filter((row) => row.paymentIntentId === "pi_course" && row.status === "revoked")).toHaveLength(2);
-  });
-
-  it("a refund of only the renewal drops the extension and keeps the course", async () => {
-    const { store, grants } = memoryStore();
-    await applyStripeEvent(checkout("evt_course", "course", "pi_course"), store, NOW, { toolMonths: 12 });
-    const later = new Date("2026-12-01T12:00:00.000Z");
-    await applyStripeEvent(checkout("evt_renew", "tool_renewal", "pi_renew"), store, later, { toolMonths: 12 });
-    await applyStripeEvent(
-      {
-        id: "evt_refund_renew",
-        type: "charge.refunded",
-        data: { object: { payment_intent: "pi_renew", amount: 9900, amount_refunded: 9900 } },
-      },
-      store,
-      later,
-      { toolMonths: 12 },
-    );
-    const duringOriginal = new Date("2027-01-01T00:00:00.000Z");
-    const duringExtension = new Date("2027-08-01T00:00:00.000Z");
-    expect(hasCourseAccess(grantsOf(grants), duringExtension)).toBe(true);
-    expect(hasToolAccess(grantsOf(grants), duringOriginal)).toBe(true);
-    expect(hasToolAccess(grantsOf(grants), duringExtension)).toBe(false);
+    expect(hasCourseAccess(grantsOf(grants), NOW)).toBe(false);
+    expect(hasToolAccess(grantsOf(grants), NOW)).toBe(false);
+    expect(licenses[0]?.status).toBe("revoked");
   });
 
   it("a partial refund does not revoke access", async () => {
@@ -143,7 +207,7 @@ describe("stripe webhook effects", () => {
       {
         id: "evt_partial",
         type: "charge.refunded",
-        data: { object: { payment_intent: "pi_course", amount: 19700, amount_refunded: 5000 } },
+        data: { object: { payment_intent: "pi_course", amount: 29700, amount_refunded: 5000 } },
       },
       store,
       NOW,
@@ -161,7 +225,7 @@ describe("stripe webhook effects", () => {
       {
         id: "evt_dispute",
         type: "charge.dispute.created",
-        data: { object: { payment_intent: "pi_course" } },
+        data: { object: { payment_intent: "pi_course", customer: "cus_1" } },
       },
       store,
       NOW,

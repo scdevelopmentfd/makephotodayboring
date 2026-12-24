@@ -37,6 +37,9 @@ async function HeaderAuth() {
       <Link href="/dashboard" className="font-extrabold text-teal">
         Dashboard
       </Link>
+      <Link href="/tools" className="font-extrabold text-teal">
+        Tools
+      </Link>
       <Link href="/account" className="hidden font-extrabold text-brown-soft sm:inline">
         Account
       </Link>

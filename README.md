@@ -1,14 +1,14 @@
 # The Lazy Man's Guide to Volume Photography
 
-Paid site for Sean Conner's course, sold by **Photo Dad Sports Photography**, at makephotodayboring.com. Feet Up brand. A buyer gets lifetime course access and 12 months of the Photo Day Automation tool. Another year of the tool is a separate one-time payment.
+Paid site for Sean Conner's course, sold by **Photo Dad Sports Photography**, at makephotodayboring.com. Feet Up brand. Year 1 is **$297**: lifetime course access and 12 months of the tools. Starting in Year 2, tool access renews automatically at **$100/year**. Cancel anytime. The course stays yours if the tool renewal lapses.
 
-This repository is the course website. The tool itself is reserved at `packages/photo-day-automation` and is not built yet. Nothing in this repo creates Stripe, Supabase, Bunny, or Render resources. `render.yaml` is included with `autoDeploy: false`.
+This repository is the course website. The browser tool is reserved at `packages/photo-day-automation`. Desktop tools verify a license key against the member database. Nothing in this repo creates Stripe, Supabase, Bunny, or Render resources. `render.yaml` is included with `autoDeploy: false`.
 
 ## Stack
 
 - Next.js (App Router, TypeScript) on Render
-- Supabase Auth and Postgres for accounts, entitlements, and lesson progress
-- Stripe Checkout (one-time) and a signed webhook
+- Supabase Auth and Postgres for accounts, entitlements, license keys, and lesson progress
+- Stripe Checkout (`subscription` mode) and a signed webhook
 - Bunny Stream signed embeds for lesson video
 - Course copy in Markdown files with YAML frontmatter (`.mdx` extension, no JSX)
 
@@ -37,11 +37,13 @@ See `.env.example`. The ones that matter:
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Auth redirects, Checkout return URLs, canonical URLs. Set it at **build** time. |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase client used with cookies and RLS. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Webhook, founding-spot count, admin grants. Never prefix it with `NEXT_PUBLIC_`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Webhook, license issue/verify, admin grants. Never prefix it with `NEXT_PUBLIC_`. |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Server only. |
-| `STRIPE_PRICE_COURSE_FOUNDING`, `STRIPE_PRICE_COURSE_REGULAR`, `STRIPE_PRICE_TOOL_RENEWAL` | Stripe Price ids. The site displays $197 / $297 / $99. The Price objects must match. |
-| `FOUNDING_CAP` | How many Stripe course purchases get the founding price. Default 40. |
-| `TOOL_ACCESS_MONTHS` | Length of a course purchase and of a renewal. Default 12. |
+| `STRIPE_PRICE_COURSE_UPFRONT` | One-time $197 Price. Charged on the first invoice only. |
+| `STRIPE_PRICE_TOOL_ANNUAL` | Recurring $100/year Price. Year 1 checkout is both Prices ($297). Renewal checkout is this Price alone. |
+| `LICENSE_SIGNING_SECRET` | HMAC secret for `POST /api/license/verify` and for encrypting stored license keys. |
+| `TOOL_DOWNLOAD_ROSTERSHOT`, `TOOL_DOWNLOAD_JOBFOLDERS`, `TOOL_DOWNLOAD_LEAGUECLEAN`, `TOOL_DOWNLOAD_ROSTERGRADE` | Optional gated download URLs. |
+| `TOOL_ACCESS_MONTHS` | Fallback tool window when Stripe does not send a period end. Default 12. |
 | `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_TOKEN_KEY` | Signed embed. A lesson plays only when its `videoId` is set and the viewer may watch it. |
 | `LEGAL_ENTITY` | Defaults to Photo Dad Sports Photography. |
 | `SUPPORT_EMAIL` | Shown on the tool and in the config passed to it. |
@@ -50,16 +52,22 @@ See `.env.example`. The ones that matter:
 
 ## Supabase
 
-Apply `supabase/migrations/20261208120000_init.sql` (`supabase db push` or the SQL editor). It creates:
+Apply both migrations (`supabase db push` or the SQL editor), in order:
 
-- `profiles` (one row per auth user, including `is_admin`)
+1. `supabase/migrations/20261208120000_init.sql`
+2. `supabase/migrations/20261223120000_subscriptions_and_licenses.sql`
+
+They create:
+
+- `profiles` (one row per auth user, including `is_admin` and subscription fields)
 - `products` (the guide, and the tool renewal)
 - `entitlements` (course lifetime and tool windows)
 - `progress` (completion by lesson slug)
 - `stripe_events` (webhook idempotency)
-- `founding_reservations` (holds a founding spot during checkout)
+- `license_keys` (hashed lookup plus encrypted full key for the owner)
+- `founding_reservations` (kept for backward compatibility; checkout no longer uses founding pricing)
 
-Row Level Security is on. A signed-in person can read their own profile, entitlements, and progress, and can update their display name and their own progress. They cannot write entitlements, change `is_admin`, or change their email or Stripe customer id from the client. `stripe_events` and founding reservations have no policies for the public roles. The service role is what the webhook uses.
+Row Level Security is on. A signed-in person can read their own profile, entitlements, progress, and active license metadata (`key_prefix`, `key_last4`, `last_verified_at`). They cannot write entitlements or license keys, change `is_admin`, or change billing ids from the client. `stripe_events` and founding reservations have no policies for the public roles. The service role is what the webhook and license routes use.
 
 After you sign up, promote the owner in the SQL editor:
 
@@ -73,21 +81,30 @@ Auth emails (confirm, reset) are Supabase's. Point the redirect URL allow list a
 
 ## Stripe
 
-The Stripe account belongs to Photo Dad Sports Photography. Create three **one-time** Prices (founding course, regular course, tool renewal). There is no subscription in this version.
+The Stripe account belongs to Photo Dad Sports Photography. Create:
 
-Checkout requires an account so the session's `client_reference_id` is the Supabase user id. The webhook on `POST /api/stripe/webhook` handles:
+- a **one-time** Price for `STRIPE_PRICE_COURSE_UPFRONT` at $197
+- a **recurring yearly** Price for `STRIPE_PRICE_TOOL_ANNUAL` at $100
+
+Checkout requires an account so the session's `client_reference_id` is the Supabase user id. Sessions use `mode: "subscription"`.
+
+- First purchase: both Prices. Stripe charges $297 on the first invoice, then $100/year starting 12 months later.
+- Existing course owner whose tools lapsed: only `STRIPE_PRICE_TOOL_ANNUAL` ($100/year).
+
+The webhook on `POST /api/stripe/webhook` handles:
 
 - `checkout.session.completed` when `payment_status` is `paid`
-  - `purchase=course` writes a lifetime course row and a tool row for 12 months
-  - `purchase=tool_renewal` writes a tool row that starts when the current tool window ends, or now if it has lapsed
-- `charge.refunded` revokes every row from that payment when the refund is complete. A partial refund does not.
-- `charge.dispute.created` revokes that payment immediately. A dispute you later win is not restored automatically. Grant it again from `/admin`.
+  - `purchase=course` writes a lifetime course row and a tool row through the subscription period end (or +12 months)
+  - `purchase=tool_renewal` writes or extends the tool row. It does not grant the course again
+  - stores `stripe_customer_id` and `stripe_subscription_id`, and provisions a license key if needed
+- `invoice.paid` extends the tool entitlement to the new period end
+- `customer.subscription.updated` / `customer.subscription.deleted` records status and `cancel_at_period_end` without cutting off paid time early
+- `charge.refunded` revokes every row from that payment when the refund is complete. A partial refund does not. License verification fails once tool access is gone
+- `charge.dispute.created` revokes that payment immediately. A dispute you later win is not restored automatically. Grant it again from `/admin`
 
 The same event id is stored and ignored the second time. Card statement text is set on the Stripe account (22 character limit). Use something like `PHOTO DAD SPORTS`. The site copy uses the full legal name.
 
-Founding spots: checkout takes an advisory lock, counts active Stripe course purchases plus unexpired reservations, and picks the price. A spot held during checkout expires after 45 minutes. Refunds free the spot. Comps do not use one.
-
-Enable the Stripe Customer Portal if you want the receipts button on the account page.
+Enable the Stripe Customer Portal. `/account` and `/tools` open it through `POST /api/stripe/portal` so members can update a card, read invoices, or cancel auto-renewal.
 
 ## Bunny Stream
 
@@ -158,8 +175,10 @@ export function PhotoDayAutomation(props: { config: ToolConfig }): JSX.Element
 
 **Routes.**
 
+- `/tools` is the member hub: entitlement status, renewal date, license key, and gated downloads. Login required. Lapsed course owners see **$100/yr Renew Tool Access**. Non-buyers see $297 pricing.
 - `/tool` requires a login and an active tool entitlement (`ends_at` in the future, status not revoked). Course buyers whose tool year has ended see a renewal, not the tool. Visitors with no course see pricing.
 - `/demo` is public and passes `demo: true`.
+- Desktop license contract: `docs/DESKTOP_LICENSE_CLIENT.md`.
 - `/api/entitlement` returns `{ course, tool, toolEndsAt }` for the logged-in user and nothing from a roster. The mounted tool should not call it.
 
 **Privacy.** Roster and photo-export files are read in the browser and never sent to this server, to analytics, or to an error tracker. No `localStorage`, `sessionStorage`, or IndexedDB for that data. Tests scan the package source for `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, and those storage APIs. Theme with the `--pda-*` variables in `packages/photo-day-automation/src/theme.css` and on the site `:root` (cream, terracotta, teal, mustard, brown; Fraunces and Nunito). Fonts on the site are self-hosted through `next/font`.
@@ -173,9 +192,9 @@ A client-side tool cannot be copy-protected. The gate only keeps the route off t
 | Logged out | Free lesson only | Login |
 | No purchase | Free lesson only | Pricing |
 | Course, tool in date | Yes | Yes |
-| Course, tool lapsed | Yes | Renewal ($99, 12 months) |
+| Course, tool lapsed | Yes | Renewal ($100/year) |
 | Refund of the original purchase | Revoked | Revoked |
-| Refund of a renewal only | Stays | Extension removed |
+| Refund of a renewal only | Stays | That paid window removed |
 
 Lapse is `ends_at` in the past. Rows stay `active` until a refund, dispute, or admin revoke. There is no cron that flips them to `expired`.
 
@@ -187,7 +206,7 @@ Lapse is `ends_at` in the past. Rows stay `active` until a refund, dispute, or a
 
 Recorded 2026-12-08, plus the implementation choices that fill gaps in the spec:
 
-- Hybrid price: $297 regular, $197 founding (cap configurable), purchase = lifetime course + 12 months of the tool. Renewal is a $99 one-time Stripe product, not a subscription.
+- Year 1 is $297: $197 one-time course/setup plus $100 for the first year of tools. Year 2+ is a $100/year Stripe subscription. Course access stays lifetime if the tool subscription lapses.
 - 14-day refund. A full refund and a dispute revoke that payment. A partial refund does not.
 - Free preview is Module 1 Lesson 1, plus `/demo`.
 - Seller copy is Photo Dad Sports Photography. The card descriptor is configured on that Stripe account because the legal name does not fit in 22 characters.

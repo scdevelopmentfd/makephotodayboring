@@ -15,7 +15,7 @@ export default function RefundsPage() {
       </p>
       <p>
         A full refund turns off the access that payment bought. If you refund the original purchase, the
-        course and the 12 months of the tool that came with it are revoked. If you refund only a later tool
+        course and the 12 months of the tools that came with it are revoked. If you refund only a later tool
         renewal, that extra year is revoked and the course stays. A partial refund does not turn access off.
       </p>
       <p>
