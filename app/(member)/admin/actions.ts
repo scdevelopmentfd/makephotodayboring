@@ -2,6 +2,7 @@
 
 import { toolWindow } from "@/lib/dates";
 import { PRICING, toolAccessMonths } from "@/lib/pricing";
+import { issueLicenseKey } from "@/lib/license/store";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isServiceRoleConfigured } from "@/lib/supabase/config";
 import { getViewer } from "@/lib/viewer";
@@ -84,6 +85,13 @@ export async function grantAccess(_prev: AdminState, formData: FormData): Promis
     ends_at: window.endsAt.toISOString(),
   });
   if (toolError) return { error: "Could not grant the tool.", ok: "" };
+  if (process.env.LICENSE_SIGNING_SECRET) {
+    try {
+      await issueLicenseKey(userId);
+    } catch {
+      // Access is granted even if the license key cannot be issued yet.
+    }
+  }
   return {
     error: "",
     ok: kind === "course" ? `Granted the guide and 12 months of the tool to ${email}.` : `Extended the tool for ${email}.`,

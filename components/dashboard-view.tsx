@@ -32,7 +32,7 @@ export function DashboardView({
       <p className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">Your guide</p>
       <h1 className="mt-2 text-4xl text-teal sm:text-5xl">Welcome back, {name}.</h1>
       <p className="mt-3 max-w-2xl text-lg leading-7">
-        {done} of {total} lessons finished. The course stays yours. The tool is a separate year.
+        {done} of {total} lessons finished. The course stays yours. The tools renew each year.
       </p>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
@@ -74,23 +74,27 @@ export function DashboardView({
         </section>
 
         <section className="rounded-3xl bg-teal p-6 text-cream">
-          <h2 className="text-2xl">Photo Day Automation</h2>
+          <h2 className="text-2xl">Tools</h2>
           {tool ? (
             <>
               <p className="mt-3 leading-7">Open until {toolUntil}. Rosters stay on your computer.</p>
-              <Link href="/tool" className={`${btnCream} mt-5`}>
-                Open the tool
+              <Link href="/tools" className={`${btnCream} mt-5`}>
+                Open the tools hub
               </Link>
             </>
           ) : course ? (
             <>
               <p className="mt-3 leading-7">
-                Your tool year has ended. The lessons and downloads are still here. Another 12 months is{" "}
-                {formatUsd(PRICING.toolRenewalCents)}, paid once.
+                Your tool year has ended. The lessons and downloads are still here. Renew tool access for{" "}
+                {formatUsd(PRICING.toolAnnualCents)} a year.
               </p>
               {checkoutReady ? (
                 <div className="mt-5">
-                  <CheckoutButton product="tool_renewal" label={`Renew for ${formatUsd(PRICING.toolRenewalCents)}`} tone="cream" />
+                  <CheckoutButton
+                    product="tool_renewal"
+                    label={`${formatUsd(PRICING.toolAnnualCents)}/yr Renew Tool Access`}
+                    tone="cream"
+                  />
                 </div>
               ) : (
                 <p className="mt-4 text-sm">Renewal checkout is not configured in this environment.</p>
@@ -98,7 +102,7 @@ export function DashboardView({
             </>
           ) : (
             <>
-              <p className="mt-3 leading-7">The tool comes with the guide for the first 12 months.</p>
+              <p className="mt-3 leading-7">The tools come with the guide for the first 12 months.</p>
               <Link href="/pricing" className={`${btnCream} mt-5`}>
                 See pricing
               </Link>

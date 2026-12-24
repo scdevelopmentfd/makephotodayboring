@@ -40,6 +40,7 @@ as $$
 $$;
 
 \ir ../supabase/migrations/20261208120000_init.sql
+\ir ../supabase/migrations/20261223120000_subscriptions_and_licenses.sql
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -65,6 +66,26 @@ values (
   'start-with-clean-data',
   now()
 );
+
+insert into public.license_keys (
+  user_id, key_prefix, key_hash, key_last4, key_ciphertext, status
+) values
+  (
+    '11111111-1111-4111-8111-111111111111',
+    'MPDB-AAAA',
+    'hash-a',
+    'AAAA',
+    'cipher-a',
+    'active'
+  ),
+  (
+    '22222222-2222-4222-8222-222222222222',
+    'MPDB-BBBB',
+    'hash-b',
+    'BBBB',
+    'cipher-b',
+    'active'
+  );
 
 begin;
 
@@ -93,6 +114,14 @@ begin
   select count(*) into n from public.products;
   if n <> 2 then
     raise exception 'active products should be readable, saw %', n;
+  end if;
+
+  select count(*) into n from public.license_keys;
+  if n <> 1 then
+    raise exception 'user A should see only their active license metadata, saw %', n;
+  end if;
+  if (select key_last4 from public.license_keys) <> 'AAAA' then
+    raise exception 'user A should read their own key_last4';
   end if;
 
   if not public.has_course_access('11111111-1111-4111-8111-111111111111') then
@@ -162,6 +191,33 @@ exception
     null;
 end $$;
 
+do $$
+begin
+  perform key_hash from public.license_keys;
+  raise exception 'authenticated users must not read key_hash';
+exception
+  when insufficient_privilege then
+    null;
+end $$;
+
+do $$
+begin
+  insert into public.license_keys (
+    user_id, key_prefix, key_hash, key_last4, key_ciphertext, status
+  ) values (
+    '11111111-1111-4111-8111-111111111111',
+    'MPDB-CCCC',
+    'hash-c',
+    'CCCC',
+    'cipher-c',
+    'active'
+  );
+  raise exception 'client insert into license_keys should fail';
+exception
+  when insufficient_privilege then
+    null;
+end $$;
+
 reset role;
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
@@ -180,6 +236,13 @@ begin
   begin
     perform 1 from public.entitlements;
     raise exception 'anon should not read entitlements';
+  exception
+    when insufficient_privilege then
+      null;
+  end;
+  begin
+    perform 1 from public.license_keys;
+    raise exception 'anon should not read license_keys';
   exception
     when insufficient_privilege then
       null;

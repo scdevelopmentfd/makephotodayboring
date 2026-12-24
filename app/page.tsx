@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Recliner } from "@/components/logo";
 import { btnCream, btnPrimary, btnSecondary } from "@/components/styles";
 import { getCourse } from "@/lib/content/course";
-import { formatUsd, foundingCap, PRICING } from "@/lib/pricing";
+import { formatUsd, PRICING } from "@/lib/pricing";
 
 export default async function HomePage() {
   const course = await getCourse();
-  const cap = foundingCap();
+  const yearOne = formatUsd(PRICING.yearOneCents);
+  const annual = formatUsd(PRICING.toolAnnualCents);
   return (
     <div>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-16">
@@ -23,7 +24,7 @@ export default async function HomePage() {
           <p className="mt-4 max-w-xl text-lg leading-8 text-brown-soft">
             I&apos;m Sean. I shoot hundreds of kids in a gym with one chance to get the frame. This is the
             system I use so Saturday is boring: prep that removes decisions, capture rules I do not
-            improvise, and a browser tool that does the paperwork while the coffee is still warm.
+            improvise, and tools that do the paperwork while the coffee is still warm.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/pricing" className={btnPrimary}>
@@ -40,11 +41,10 @@ export default async function HomePage() {
           <p className="mt-2 text-center font-heading text-3xl text-teal">Feet Up</p>
           <p className="text-center text-sm font-extrabold text-teal">make photo day boring</p>
           <div className="mt-6 rounded-2xl bg-mustard px-4 py-4 text-brown">
-            <p className="text-sm font-extrabold uppercase tracking-wide">Founding price</p>
-            <p className="font-heading text-4xl">{formatUsd(PRICING.courseFoundingCents)}</p>
+            <p className="text-sm font-extrabold uppercase tracking-wide">Year 1</p>
+            <p className="font-heading text-4xl">{yearOne}</p>
             <p className="mt-1 text-sm font-bold">
-              First {cap} buyers. Then {formatUsd(PRICING.courseRegularCents)}. Lifetime lessons, 12 months of
-              the tool.
+              Lifetime lessons, 12 months of the tools. Then {annual}/year to keep the tools.
             </p>
           </div>
         </div>
@@ -72,12 +72,11 @@ export default async function HomePage() {
             </p>
           </article>
           <article className="rounded-3xl border border-brown/10 bg-paper p-6">
-            <p className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">The tool</p>
-            <h3 className="mt-2 text-3xl text-teal">Twelve months, then {formatUsd(PRICING.toolRenewalCents)}.</h3>
+            <p className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">The tools</p>
+            <h3 className="mt-2 text-3xl text-teal">Twelve months, then {annual}/year.</h3>
             <p className="mt-3 leading-7">
-              Photo Day Automation runs in your browser. You drop the two GotPhoto exports, it shows you what
-              does not match, and you download the Pixnub files. It is not a subscription. When you want
-              another year, you pay {formatUsd(PRICING.toolRenewalCents)} once.
+              Photo Day Automation runs in your browser. Desktop tools check your renewal in the database.
+              Year 2 starts an automatic {annual} renewal. Cancel anytime. The course stays yours.
             </p>
           </article>
         </div>
@@ -142,11 +141,11 @@ export default async function HomePage() {
             {[
               [
                 "Is this a subscription?",
-                `No. The guide is a one-time purchase: ${formatUsd(PRICING.courseFoundingCents)} for the first ${cap} buyers, then ${formatUsd(PRICING.courseRegularCents)}. That includes lifetime course access and 12 months of the tool. Another year of the tool is ${formatUsd(PRICING.toolRenewalCents)}, paid once, not billed on a schedule.`,
+                `Year 1 is ${yearOne}: lifetime course access and 12 months of the tools. Starting in Year 2, tool access renews automatically at ${annual} a year. Cancel anytime in billing. The course stays yours if you stop the tool renewal.`,
               ],
               [
-                "What do I keep if I do not renew the tool?",
-                "The course and the downloads. You lose the tool route until you buy another 12 months.",
+                "What do I keep if I do not renew the tools?",
+                "The course and the downloads. You lose the tools until you renew.",
               ],
               [
                 "What if I want my money back?",

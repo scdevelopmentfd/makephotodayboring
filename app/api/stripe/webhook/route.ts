@@ -1,4 +1,5 @@
 import { applyStripeEvent } from "@/lib/billing/apply-event";
+import { enrichStripeEvent } from "@/lib/billing/enrich-event";
 import { getStripe } from "@/lib/billing/stripe";
 import { createSupabaseBillingStore } from "@/lib/billing/supabase-store";
 import { toolAccessMonths } from "@/lib/pricing";
@@ -19,12 +20,13 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "Invalid signature" }, { status: 400 });
   }
-  const event = JSON.parse(payload) as {
+  const parsed = JSON.parse(payload) as {
     id: string;
     type: string;
     data: { object: Record<string, unknown> };
   };
   try {
+    const event = await enrichStripeEvent(parsed, getStripe());
     const result = await applyStripeEvent(event, createSupabaseBillingStore(), new Date(), {
       toolMonths: toolAccessMonths(),
     });
@@ -32,7 +34,7 @@ export async function POST(request: Request) {
     console.info("stripe webhook", event.id, result.effect);
     return Response.json({ received: true, effect: result.effect });
   } catch (error) {
-    console.error("stripe webhook failed", event.id, error instanceof Error ? error.message : "error");
+    console.error("stripe webhook failed", parsed.id, error instanceof Error ? error.message : "error");
     return Response.json({ error: "Webhook failed" }, { status: 500 });
   }
 }

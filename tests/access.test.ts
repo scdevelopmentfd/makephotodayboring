@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { gateLesson, gateTool, hasCourseAccess, hasToolAccess, type AccessGrant } from "@/lib/access";
 import { addMonthsUtc } from "@/lib/dates";
 import { safeNextPath } from "@/lib/paths";
-import { selectCourseTier } from "@/lib/pricing";
+import { checkoutAmountDueCents } from "@/lib/billing/checkout-session";
+import { PRICING, yearOneTotalCents } from "@/lib/pricing";
 import { bunnyEmbedToken } from "@/lib/bunny";
 import { downloadFilePath, findLessonDownload } from "@/lib/downloads";
 import { isComingSoonScreenshot, stripAuthorComments } from "@/lib/content/prepare-body";
@@ -101,12 +102,12 @@ describe("entitlement gates", () => {
   });
 });
 
-describe("pricing tier", () => {
-  it("uses the founding price until the cap is full", () => {
-    expect(selectCourseTier(0, 40)).toBe("founding");
-    expect(selectCourseTier(39, 40)).toBe("founding");
-    expect(selectCourseTier(40, 40)).toBe("regular");
-    expect(selectCourseTier(41, 25)).toBe("regular");
+describe("pricing", () => {
+  it("Year 1 is $297 from the $197 course fee plus $100 tools", () => {
+    expect(PRICING.yearOneCents).toBe(29700);
+    expect(yearOneTotalCents()).toBe(29700);
+    expect(checkoutAmountDueCents("course")).toBe(29700);
+    expect(checkoutAmountDueCents("tool_renewal")).toBe(10000);
   });
 });
 

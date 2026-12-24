@@ -11,6 +11,7 @@ function needsLogin(pathname: string): boolean {
   return (
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/account") ||
+    pathname.startsWith("/tools") ||
     pathname.startsWith("/tool") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/learn")
@@ -27,7 +28,11 @@ function finish(response: NextResponse, request: NextRequest): NextResponse {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/api/stripe/webhook") || pathname.startsWith("/api/health")) {
+  if (
+    pathname.startsWith("/api/stripe/webhook") ||
+    pathname.startsWith("/api/health") ||
+    pathname.startsWith("/api/license/verify")
+  ) {
     return finish(NextResponse.next(), request);
   }
 

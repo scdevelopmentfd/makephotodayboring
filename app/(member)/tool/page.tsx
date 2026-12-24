@@ -27,19 +27,27 @@ export default async function ToolPage() {
       <h1 className="mt-2 text-4xl text-teal">Photo Day Automation</h1>
       {gate.kind === "allow" ? (
         <div className="mt-6">
+          <p className="mb-4">
+            <Link href="/tools" className="font-extrabold text-teal">
+              Back to tools
+            </Link>
+          </p>
           <PhotoDayAutomation config={toolConfig(false)} />
         </div>
       ) : null}
       {gate.kind === "renew-tool" ? (
         <section className="mt-6 rounded-3xl border border-brown/10 bg-paper p-6">
-          <h2 className="text-2xl text-teal">The tool year has ended</h2>
+          <h2 className="text-2xl text-teal">Tool access has ended</h2>
           <p className="mt-3 leading-7">
-            You still have the course and the downloads. Photo Day Automation needs another 12 months, which
-            is {formatUsd(PRICING.toolRenewalCents)} paid once. It is not a subscription.
+            You still have the course and the downloads. Renew tool access for{" "}
+            {formatUsd(PRICING.toolAnnualCents)} a year. You will not pay the course fee again.
           </p>
           {checkoutConfigured() ? (
             <div className="mt-5">
-              <CheckoutButton product="tool_renewal" label={`Renew for ${formatUsd(PRICING.toolRenewalCents)}`} />
+              <CheckoutButton
+                product="tool_renewal"
+                label={`${formatUsd(PRICING.toolAnnualCents)}/yr Renew Tool Access`}
+              />
             </div>
           ) : (
             <p className="mt-4 text-sm font-bold">Renewal checkout is not configured in this environment.</p>
@@ -48,14 +56,14 @@ export default async function ToolPage() {
       ) : null}
       {gate.kind === "buy-course" ? (
         <section className="mt-6 rounded-3xl border border-brown/10 bg-paper p-6">
-          <h2 className="text-2xl text-teal">The tool comes with the guide</h2>
+          <h2 className="text-2xl text-teal">The tools come with the guide</h2>
           <p className="mt-3 leading-7">
-            Buying the guide opens the lessons for good and this tool for 12 months. You can poke the public
-            demo without an account.
+            Year 1 is {formatUsd(PRICING.yearOneCents)}: lifetime lessons and 12 months of the tools. You can
+            poke the public demo without an account.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link href="/pricing" className={btnPrimary}>
-              See pricing
+              See {formatUsd(PRICING.yearOneCents)} pricing
             </Link>
             <Link href="/demo" className="self-center font-extrabold text-teal">
               Open the demo

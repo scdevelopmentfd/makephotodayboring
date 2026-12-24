@@ -8,6 +8,10 @@ export function fixtureViewer(): Viewer {
     displayName: "Jordan Sample",
     isAdmin: false,
     stripeCustomerId: "cus_sample",
+    stripeSubscriptionId: "sub_sample",
+    subscriptionStatus: "active",
+    cancelAtPeriodEnd: false,
+    subscriptionPeriodEnd: addMonthsUtc(new Date("2026-11-01T15:00:00.000Z"), 12).toISOString(),
     grants: [
       {
         access: "course",

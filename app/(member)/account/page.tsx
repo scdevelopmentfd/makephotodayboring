@@ -6,6 +6,7 @@ import { DisplayNameForm } from "@/components/display-name-form";
 import { btnSecondary } from "@/components/styles";
 import { hasCourseAccess, hasToolAccess, toolEndsAt } from "@/lib/access";
 import { formatLongDate } from "@/lib/dates";
+import { formatUsd, PRICING } from "@/lib/pricing";
 import { getViewer } from "@/lib/viewer";
 import { PortalButton } from "@/components/portal-button";
 
@@ -28,12 +29,14 @@ export default async function AccountPage() {
           <dd className="text-lg">{course ? "Lifetime access is on." : "No course purchase on this account."}</dd>
         </div>
         <div>
-          <dt className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">Tool</dt>
+          <dt className="text-sm font-extrabold uppercase tracking-wide text-terracotta-deep">Tools</dt>
           <dd className="text-lg">
             {tool && toolEnd
-              ? `Open until ${formatLongDate(toolEnd)}.`
+              ? viewer.cancelAtPeriodEnd
+                ? `Open until ${formatLongDate(toolEnd)}. Auto-renewal is off.`
+                : `Renews ${formatLongDate(toolEnd)} at ${formatUsd(PRICING.toolAnnualCents)}.`
               : course
-                ? "The tool year has ended. Renew it from the dashboard."
+                ? "Tool access has ended. Renew from the tools hub."
                 : "Comes with the guide for 12 months."}
           </dd>
         </div>
@@ -42,6 +45,9 @@ export default async function AccountPage() {
         <DisplayNameForm name={viewer.displayName || ""} />
       </div>
       <div className="mt-8 flex flex-col gap-3">
+        <Link href="/tools" className="font-extrabold text-teal">
+          Open the tools hub
+        </Link>
         <PortalButton hasCustomer={Boolean(viewer.stripeCustomerId)} />
         <Link href="/reset" className="font-extrabold text-teal">
           Email me a password reset
